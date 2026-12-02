@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6d28d9">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <title>สรุปรายการ | SDC Shop inspection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=sdc-1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <main class="container container-wide">
+    <div class="page-head">
+      <div>
+        <h1>สรุปรายการบันทึก</h1>
+        <p class="muted" id="periodLabel">ดู แก้ไข และลบบันทึกการตรวจ</p>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <section class="card login-card hidden" id="loginCard">
+      <div class="card-title">🔐 เข้าสู่ระบบ Admin</div>
+      <form id="loginForm">
+        <label class="label" for="email">อีเมล</label>
+        <input type="email" id="email" class="input" autocomplete="username" required>
+        <label class="label" for="password">รหัสผ่าน</label>
+        <input type="password" id="password" class="input" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary btn-block mt" id="loginBtn">เข้าสู่ระบบ</button>
+      </form>
+    </section>
+
+    <section class="hidden" id="content">
+      <!-- ช่วงเวลา -->
+      <div class="card">
+        <div class="seg-tabs sum-modes" role="tablist" id="modeTabs"></div>
+        <div class="period-bar">
+          <button type="button" class="btn btn-ghost nav-arrow" id="prevBtn" aria-label="ก่อนหน้า">‹</button>
+          <div class="period-fields" id="periodFields"></div>
+          <button type="button" class="btn btn-ghost nav-arrow" id="nextBtn" aria-label="ถัดไป">›</button>
+          <button type="button" class="btn btn-ghost" id="todayBtn">วันนี้</button>
+        </div>
+        <!-- ปฏิทินเลือกวัน (รายสัปดาห์ / รายเดือน) -->
+        <div class="cal-wrap hidden" id="calWrap">
+          <div class="cal-head">
+            <span class="label" id="calTitle">เลือกวันเพื่อดูเฉพาะวัน</span>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearDay">ดูทั้งช่วง ✕</button>
+          </div>
+          <div class="cal" id="calendar"></div>
+        </div>
+      </div>
+
+      <!-- สรุปตัวเลข -->
+      <section class="stat-grid day-stats">
+        <div class="stat-card"><div class="stat-label">บันทึกทั้งหมด</div><div class="stat-value" id="sRecords">0</div><div class="stat-delta muted" id="sStores"></div></div>
+        <div class="stat-card pest-rat"><div class="stat-label">🐀 หนู</div><div class="stat-value" id="sRat">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card pest-roach"><div class="stat-label">🪳 แมลงสาบ</div><div class="stat-value" id="sRoach">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card pest-both"><div class="stat-label">🐀🪳 หนู-แมลงสาบ</div><div class="stat-value" id="sBoth">0</div><div class="stat-delta muted">ครั้ง</div></div>
+        <div class="stat-card ok"><div class="stat-label">✅ ไม่พบปัญหา</div><div class="stat-value" id="sNone">0</div><div class="stat-delta muted">ครั้ง</div></div>
+      </section>
+
+      <!-- รายการ -->
+      <div class="card">
+        <div class="list-tools">
+          <input type="search" id="search" class="input" placeholder="🔍 ค้นหารหัส ชื่อร้าน หรือผู้ตรวจ">
+        </div>
+        <div class="chip-row" id="problemChips" role="tablist" aria-label="กรองตามปัญหา"></div>
+        <div id="listTable"></div>
+        <div class="pagination" id="pager"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/summary.js?v=sdc-1"></script>
+</body>
+</html>

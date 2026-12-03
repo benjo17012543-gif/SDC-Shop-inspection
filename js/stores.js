@@ -1,9 +1,9 @@
-import { FLOORS } from './config.js?v=sdc-3';
-import { sb, getSession, signIn, renderAuthChip, initRememberBox } from './supabase-client.js?v=sdc-3';
+import { FLOORS } from './config.js?v=sdc-4';
+import { sb, getSession, signIn, renderAuthChip, initRememberBox } from './supabase-client.js?v=sdc-4';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination, renderFloorTabs,
   toast, setBusy, openModal, confirmDialog, randomStoreCode, initSortToggle,
-} from './utils.js?v=sdc-3';
+} from './utils.js?v=sdc-4';
 
 initLayout('stores');
 

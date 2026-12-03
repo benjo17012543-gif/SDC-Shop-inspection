@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_SCHEMA } from './config.js?v=sdc-3';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DB_SCHEMA } from './config.js?v=sdc-4';
 
 /** true เมื่อผู้ใช้ใส่ค่า URL/KEY จริงใน config.js แล้ว */
 export const isConfigured =

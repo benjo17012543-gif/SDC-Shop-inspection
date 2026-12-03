@@ -1,12 +1,12 @@
 import {
-  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=sdc-3';
-import { sb, getSession, signIn, renderAuthChip, initRememberBox, uploadBlob } from './supabase-client.js?v=sdc-3';
+  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
+} from './config.js?v=sdc-4';
+import { sb, getSession, signIn, renderAuthChip, initRememberBox, uploadBlob } from './supabase-client.js?v=sdc-4';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, setBusy,
-  openModal, openLightbox, confirmDialog, uuid, formatBytes,
-} from './utils.js?v=sdc-3';
-import { compressImage } from './image-compress.js?v=sdc-3';
+  openModal, openLightbox, confirmDialog, uuid, formatBytes, renderSolutionChecks, splitMethods, joinMethods,
+} from './utils.js?v=sdc-4';
+import { compressImage } from './image-compress.js?v=sdc-4';
 
 initLayout('summary');
 
@@ -370,10 +370,9 @@ function openForm(rec) {
       <div class="form-grid">
         <label class="field"><span class="label">ปัญหาที่พบ <span class="req">*</span></span>
           <select class="input" id="fProblem">${PROBLEM_OPTIONS.map((p) => `<option ${rec.problem === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-        <label class="field" id="fMethodWrap"><span class="label">วิธีแก้ไข <span class="req">*</span></span>
-          <select class="input" id="fMethod"><option value="">— เลือก —</option>
-            ${SOLUTION_OPTIONS.map((p) => `<option ${rec.solution_method === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
       </div>
+      <div id="fMethodWrap"><span class="label">วิธีแก้ไข <span class="req">*</span> <span class="muted small">(ติ๊กได้มากกว่า 1 ข้อ)</span></span>
+        <div class="check-list" id="fMethod" role="group" aria-label="วิธีแก้ไข"></div></div>
       <label class="label" for="fDetail">รายละเอียดวิธีแก้ไข</label>
       <textarea class="input" id="fDetail" rows="2">${escapeHtml(rec.solution_detail || '')}</textarea>
       <label class="label" for="fRemarks">หมายเหตุ</label>
@@ -418,10 +417,11 @@ function openForm(rec) {
   showStore(); searchStores();
 
   // ----- ปัญหา -----
+  const methods = renderSolutionChecks(q('#fMethod'), splitMethods(rec.solution_method));
   const sync = () => {
     const none = q('#fProblem').value === NO_PROBLEM;
     q('#fMethodWrap').classList.toggle('hidden', none);
-    if (none) q('#fMethod').value = '';
+    if (none) methods.clear();
   };
   q('#fProblem').addEventListener('change', sync);
   sync();
@@ -463,12 +463,13 @@ function openForm(rec) {
   q('#insForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const problem = q('#fProblem').value;
-    const method = q('#fMethod').value;
+    const picked = methods.get();
+    const method = joinMethods(picked);
     const detail = q('#fDetail').value.trim();
     const inspector = q('#fInspector').value.trim();
     const err = !store ? 'กรุณาเลือกร้านค้า'
       : problem !== NO_PROBLEM && !method ? 'กรุณาเลือกวิธีแก้ไข'
-      : method === OTHER_SOLUTION && !detail ? 'กรุณากรอกรายละเอียด (เลือก "อื่นๆ")'
+      : picked.includes(OTHER_SOLUTION) && !detail ? 'กรุณากรอกรายละเอียด (เลือก "อื่นๆ")'
       : !inspector ? 'กรุณากรอกชื่อผู้ตรวจ'
       : photos.some((p) => p.pending) ? 'กรุณารอให้บีบอัดรูปเสร็จก่อน' : '';
     if (err) { toast(err, 'warn'); return; }

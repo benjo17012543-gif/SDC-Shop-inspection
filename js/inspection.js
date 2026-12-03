@@ -1,15 +1,16 @@
 import {
-  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION,
+  STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, OTHER_SOLUTION,
   IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=sdc-3';
-import { sb, uploadBlob } from './supabase-client.js?v=sdc-3';
+} from './config.js?v=sdc-4';
+import { sb, uploadBlob } from './supabase-client.js?v=sdc-4';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination,
   toast, setBusy, monthRange, monthKey, uuid, formatBytes, openLightbox,
-} from './utils.js?v=sdc-3';
-import { compressImage } from './image-compress.js?v=sdc-3';
-import { SignaturePad } from './signature-pad.js?v=sdc-3';
-import { initSplash } from './splash.js?v=sdc-3';
+  renderSolutionChecks, joinMethods,
+} from './utils.js?v=sdc-4';
+import { compressImage } from './image-compress.js?v=sdc-4';
+import { SignaturePad } from './signature-pad.js?v=sdc-4';
+import { initSplash } from './splash.js?v=sdc-4';
 
 initLayout('inspect', { minimal: true }); // หน้าพนักงาน: ไม่มีแถบเมนูด้านบน
 
@@ -19,7 +20,7 @@ const els = {
   search: $('storeSearch'), list: $('storeList'), pager: $('storePager'),
   picker: $('storePicker'), selected: $('selectedStore'),
   problem: $('problem'), solutionSection: $('solutionSection'),
-  method: $('solutionMethod'), detail: $('solutionDetail'), detailReq: $('detailReq'), detailWrap: $('detailWrap'),
+  methodBox: $('solutionChecks'), detail: $('solutionDetail'), detailReq: $('detailReq'), detailWrap: $('detailWrap'),
   camera: $('cameraInput'), gallery: $('galleryInput'), photoGrid: $('photoGrid'), photoCount: $('photoCount'),
   inspector: $('inspectorName'), remarks: $('remarks'),
   sigCanvas: $('sigCanvas'), sigPlaceholder: $('sigPlaceholder'), clearSig: $('clearSig'),
@@ -38,8 +39,11 @@ const state = {
 /* ---------- ตัวเลือก dropdown ---------- */
 els.problem.insertAdjacentHTML('beforeend',
   PROBLEM_OPTIONS.map((p) => `<option value="${p}">${p}</option>`).join(''));
-els.method.insertAdjacentHTML('beforeend',
-  SOLUTION_OPTIONS.map((p) => `<option value="${p}">${p}</option>`).join(''));
+// วิธีแก้ไข: ช่องติ๊ก + กติกาล็อก (ดู SOLUTION_EXCLUSIVE ใน config.js)
+const methods = renderSolutionChecks(els.methodBox, [], (picked, box) => {
+  syncSolution();
+  if (box.checked && box.value === OTHER_SOLUTION) els.detail.focus();
+});
 
 /* ---------- นาฬิกา ---------- */
 function tick() {
@@ -159,17 +163,13 @@ els.search.addEventListener('input', () => {
 function syncSolution() {
   const none = els.problem.value === NO_PROBLEM;
   els.solutionSection.classList.toggle('hidden', none);
-  if (none) els.method.value = '';
+  if (none && methods.get().length) methods.clear();
   // ช่องรายละเอียดแสดงเฉพาะเมื่อเลือก "อื่นๆ" — เลือกตัวเลือกอื่นแล้วล้างข้อความที่ค้างไว้
-  const other = els.method.value === OTHER_SOLUTION;
+  const other = methods.get().includes(OTHER_SOLUTION);
   els.detailWrap.classList.toggle('hidden', !other);
   if (!other) els.detail.value = '';
 }
 els.problem.addEventListener('change', syncSolution);
-els.method.addEventListener('change', () => {
-  syncSolution();
-  if (els.method.value === OTHER_SOLUTION) els.detail.focus();
-});
 
 /* ---------- รูปภาพ ---------- */
 async function addFiles(fileList) {
@@ -226,8 +226,8 @@ function validate() {
   if (!state.selected) return ['กรุณาเลือกร้านค้า', els.search];
   if (!els.inspector.value.trim()) return ['กรุณากรอกชื่อพนักงานผู้ตรวจ', els.inspector];
   if (!problem) return ['กรุณาเลือกปัญหาที่พบ', els.problem];
-  if (problem !== NO_PROBLEM && !els.method.value) return ['กรุณาเลือกวิธีการแก้ไขปัญหา', els.method];
-  if (els.method.value === OTHER_SOLUTION && !els.detail.value.trim())
+  if (problem !== NO_PROBLEM && !methods.get().length) return ['กรุณาเลือกวิธีการแก้ไขปัญหา', els.methodBox];
+  if (methods.get().includes(OTHER_SOLUTION) && !els.detail.value.trim())
     return ['กรุณากรอกรายละเอียดวิธีแก้ไข (เลือก "อื่นๆ")', els.detail];
   if (state.photos.some((p) => p.pending)) return ['กรุณารอให้บีบอัดรูปภาพเสร็จก่อน', null];
   if (sig.isEmpty()) return ['กรุณาให้พนักงานร้านค้าเซ็นชื่อก่อนบันทึก', els.sigCanvas];
@@ -265,7 +265,7 @@ els.form.addEventListener('submit', async (e) => {
       store_code: state.selected.store_code,
       store_name: state.selected.store_name,
       problem,
-      solution_method: problem === NO_PROBLEM ? null : els.method.value,
+      solution_method: problem === NO_PROBLEM ? null : joinMethods(methods.get()),
       solution_detail: els.detail.value.trim() || null,
       image_urls: imageUrls,
       signature_url: signatureUrl,
@@ -290,7 +290,7 @@ els.form.addEventListener('submit', async (e) => {
 
 function resetForm() {
   els.problem.value = '';
-  els.method.value = '';
+  methods.clear();
   els.detail.value = '';
   els.remarks.value = '';
   state.photos.forEach((p) => p.url && URL.revokeObjectURL(p.url));

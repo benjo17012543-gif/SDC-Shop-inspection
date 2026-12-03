@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=sdc-3';
-import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-3';
+import { FLOORS, PAGE_SIZE, SOLUTION_OPTIONS, SOLUTION_EXCLUSIVE, METHOD_SEPARATOR } from './config.js?v=sdc-4';
+import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-4';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -285,4 +285,53 @@ function addConfigBanner(insert) {
     ? '⚠️ ยังไม่ได้ตั้งค่า Supabase — กรุณาแก้ไข <code>SUPABASE_URL</code> และ <code>SUPABASE_ANON_KEY</code> ในไฟล์ <code>js/config.js</code>'
     : '⚠️ โหลดไลบรารี Supabase ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';
   insert(b);
+}
+
+/* ---------- วิธีการแก้ไขปัญหา (ช่องติ๊ก + กติกาล็อก) ---------- */
+/** "วางกรงดักหนู, โยนยาเบื่อหนู" → ['วางกรงดักหนู','โยนยาเบื่อหนู'] (บันทึกเก่าค่าเดียวก็ใช้ได้) */
+export const splitMethods = (str) => String(str || '').split(',').map((x) => x.trim()).filter(Boolean);
+export const joinMethods = (arr) => arr.join(METHOD_SEPARATOR);
+
+/** ข้อที่ต้องล็อกเมื่อเลือก `picked` อยู่ */
+function lockedBy(picked) {
+  if (!picked.length) return new Set();
+  const excl = picked.find((m) => SOLUTION_EXCLUSIVE.includes(m));
+  // เลือกข้อ "เลือกได้ข้อเดียว" → ล็อกทุกข้ออื่น ; เลือกข้อทั่วไป → ล็อกข้อ "เลือกได้ข้อเดียว"
+  return new Set(SOLUTION_OPTIONS.filter((m) => (excl ? m !== excl : SOLUTION_EXCLUSIVE.includes(m))));
+}
+
+/**
+ * วาดช่องติ๊กวิธีแก้ไขลงใน container และผูกกติกาล็อก
+ * คืน { get(): string[], set(arr), clear() } ; onChange(picked) ถูกเรียกเมื่อเปลี่ยน
+ */
+export function renderSolutionChecks(container, selected = [], onChange = () => {}) {
+  const name = `sol-${Math.random().toString(36).slice(2, 8)}`;
+  container.innerHTML = SOLUTION_OPTIONS.map((m, i) => `
+    <label class="check-item" for="${name}-${i}">
+      <input type="checkbox" id="${name}-${i}" value="${escapeHtml(m)}">
+      <span class="check-box" aria-hidden="true"></span>
+      <span class="check-text">${escapeHtml(m)}</span>
+      <small class="check-lock">🔒 ใช้ร่วมกับข้อที่เลือกไม่ได้</small>
+    </label>`).join('');
+  const boxes = [...container.querySelectorAll('input[type=checkbox]')];
+  const get = () => boxes.filter((b) => b.checked).map((b) => b.value);
+  const apply = () => {
+    const locked = lockedBy(get());
+    boxes.forEach((b) => {
+      const lock = locked.has(b.value) && !b.checked;
+      b.disabled = lock;
+      b.closest('.check-item').classList.toggle('locked', lock);
+      b.closest('.check-item').classList.toggle('checked', b.checked);
+    });
+  };
+  const set = (arr) => {
+    // ค่าเก่าที่ขัดกติกา: เก็บตามลำดับ ข้ามข้อที่ถูกล็อก
+    const picked = [];
+    arr.forEach((m) => { if (SOLUTION_OPTIONS.includes(m) && !lockedBy(picked).has(m)) picked.push(m); });
+    boxes.forEach((b) => { b.checked = picked.includes(b.value); });
+    apply();
+  };
+  boxes.forEach((b) => b.addEventListener('change', () => { apply(); onChange(get(), b); }));
+  set(selected);
+  return { get, set, clear: () => set([]), focus: () => boxes.find((b) => !b.disabled)?.focus() };
 }

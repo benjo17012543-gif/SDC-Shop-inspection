@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=sdc-3">
+  <link rel="stylesheet" href="css/style.css?v=sdc-4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -116,10 +116,8 @@
       <!-- 4. วิธีการแก้ไข -->
       <section class="card" id="solutionSection">
         <div class="card-title"><span class="step">4</span>วิธีการแก้ไขปัญหา <span class="req">*</span></div>
-        <label class="label" for="solutionMethod">เลือกวิธีแก้ไข</label>
-        <select id="solutionMethod" class="input">
-          <option value="">— เลือกวิธีแก้ไข —</option>
-        </select>
+        <p class="hint mt0">ติ๊กได้มากกว่า 1 ข้อ · หยอดเจล ใช้ร่วมกับวิธีกำจัดหนูไม่ได้ · อื่นๆ เลือกได้ข้อเดียว</p>
+        <div id="solutionChecks" class="check-list" role="group" aria-label="วิธีการแก้ไขปัญหา"></div>
         <div id="detailWrap" class="hidden">
           <label class="label" for="solutionDetail">ระบุวิธีแก้ไขอื่นๆ <span id="detailReq" class="req">*</span></label>
           <textarea id="solutionDetail" class="input" rows="3" placeholder="ระบุวิธีแก้ไขที่ใช้ เช่น ฉีดพ่นสารเคมี อุดรูรั่ว ฯลฯ"></textarea>
@@ -169,6 +167,6 @@
     </form>
   </main>
 
-  <script type="module" src="js/inspection.js?v=sdc-3"></script>
+  <script type="module" src="js/inspection.js?v=sdc-4"></script>
 </body>
 </html>

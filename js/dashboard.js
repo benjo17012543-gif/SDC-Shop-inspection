@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=sdc-3';
-import { sb, renderAuthChip, signIn, initRememberBox } from './supabase-client.js?v=sdc-3';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=sdc-4';
+import { sb, renderAuthChip, signIn, initRememberBox } from './supabase-client.js?v=sdc-4';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
-  openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=sdc-3';
+  openLightbox, confirmDialog, initSortToggle, floorsInOrder, splitMethods,
+} from './utils.js?v=sdc-4';
 
 initLayout('dashboard');
 
@@ -314,7 +314,8 @@ function renderAll() {
 
   // วิธีแก้ไขที่ใช้
   const methodCount = {};
-  cur.inspections.forEach((i) => { if (i.solution_method) methodCount[i.solution_method] = (methodCount[i.solution_method] || 0) + 1; });
+  // บันทึกที่ใช้หลายวิธี (คั่นด้วย , ) นับให้ทุกวิธี
+  cur.inspections.forEach((i) => splitMethods(i.solution_method).forEach((m) => { methodCount[m] = (methodCount[m] || 0) + 1; }));
   const maxM = Math.max(1, ...Object.values(methodCount));
   $('methodStats').innerHTML = Object.keys(methodCount).length
     ? SOLUTION_OPTIONS.filter((m) => methodCount[m]).map((m) => `

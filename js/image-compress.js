@@ -3,7 +3,7 @@
  * - ย่อด้านยาวสุดไม่เกิน maxDim (คงสัดส่วน, แก้การหมุนภาพตาม EXIF)
  * - เข้ารหัสเป็น WebP (ถ้าเบราว์เซอร์รองรับ) มิฉะนั้นเป็น JPEG
  * - ลด quality ทีละขั้นจนขนาด <= targetBytes หรือถึง minQuality
- *   ถ้ายังใหญ่อยู่ ย่อขนาดภาพลงอีกรอบ
+ *   ถ้ายังใหญ่อยู่ ย่อขนาดภาพลงอีกรอบ (ไม่ต่ำกว่า minDim)
  */
 
 let webpSupport;
@@ -55,7 +55,7 @@ function draw(source, maxDim) {
 }
 
 export async function compressImage(file, {
-  maxDim = 1280, quality = 0.6, minQuality = 0.4, targetBytes = 200 * 1024,
+  maxDim = 1024, minDim = 720, quality = 0.5, minQuality = 0.3, targetBytes = 80 * 1024,
 } = {}) {
   if (!file.type.startsWith('image/')) throw new Error('ไฟล์ที่เลือกไม่ใช่รูปภาพ');
   const source = await decode(file);
@@ -75,8 +75,8 @@ export async function compressImage(file, {
     }
     canvas.width = canvas.height = 0; // คืนหน่วยความจำ (สำคัญบนมือถือ)
     result = { blob, width: w, height: h, quality: q };
-    if (blob.size <= targetBytes || Math.max(w, h) <= 800) break;
-    dim = Math.round(Math.max(w, h) * 0.75);
+    if (blob.size <= targetBytes || Math.max(w, h) <= minDim) break;
+    dim = Math.max(minDim, Math.round(Math.max(w, h) * 0.8));
   }
   source.close?.();
 

@@ -5,7 +5,7 @@
  * - ข้อความสถานะ = การโหลดรายชื่อร้าน (ready: Promise<number จำนวนร้าน>)
  * - กด "เข้าสู่ระบบ" แล้วซ่อน splash เข้าสู่ฟอร์ม
  */
-import { THAI_MONTHS } from './utils.js?v=sdc-4';
+import { THAI_MONTHS } from './utils.js?v=sdc-5';
 
 const DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 

@@ -566,25 +566,3 @@ html { scroll-behavior: smooth; }
 @media (max-width: 400px) { .bottomnav-link { font-size: .7rem; } }
 /* แถบด้านบน 4 เมนูบนจอกลาง */
 @media (min-width: 900px) and (max-width: 1180px) { .topnav-link { padding: 8px 10px; font-size: .92rem; } .brand small { display: none; } }
-
-/* ---------- ช่องติ๊กวิธีแก้ไข (เลือกหลายข้อ + ล็อก) ---------- */
-.check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
-.check-item { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 48px;
-  padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; cursor: pointer;
-  transition: border-color .15s, background .15s, opacity .15s; user-select: none; }
-.check-item input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.check-box { flex: none; width: 22px; height: 22px; border: 2px solid #c4b5fd; border-radius: 6px; background: #fff;
-  display: grid; place-items: center; transition: background .15s, border-color .15s; }
-.check-box::after { content: ''; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg) translate(-1px, -1px); opacity: 0; }
-.check-text { flex: 1; font-weight: 600; }
-.check-lock { display: none; width: 100%; padding-left: 32px; font-size: .75rem; color: var(--muted); }
-.check-item:hover { border-color: #8b5cf6; }
-.check-item:has(input:focus-visible) { outline: 2px solid #8b5cf6; outline-offset: 2px; }
-.check-item.checked { border-color: #6d28d9; background: #f5f3ff; }
-.check-item.checked .check-box { background: #6d28d9; border-color: #6d28d9; }
-.check-item.checked .check-box::after { opacity: 1; }
-.check-item.locked { opacity: .5; cursor: not-allowed; background: #f8fafc; border-style: dashed; }
-.check-item.locked:hover { border-color: var(--border); }
-.check-item.locked .check-box { border-color: #cbd5e1; background: #f1f5f9; }
-.check-item.locked .check-lock { display: block; }

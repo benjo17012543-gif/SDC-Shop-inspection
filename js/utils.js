@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE, SOLUTION_OPTIONS, SOLUTION_EXCLUSIVE, METHOD_SEPARATOR } from './config.js?v=sdc-4';
-import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-4';
+import { FLOORS, PAGE_SIZE, SOLUTION_OPTIONS, SOLUTION_CONFLICTS } from './config.js?v=sdc-5';
+import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-5';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -287,51 +287,41 @@ function addConfigBanner(insert) {
   insert(b);
 }
 
-/* ---------- วิธีการแก้ไขปัญหา (ช่องติ๊ก + กติกาล็อก) ---------- */
-/** "วางกรงดักหนู, โยนยาเบื่อหนู" → ['วางกรงดักหนู','โยนยาเบื่อหนู'] (บันทึกเก่าค่าเดียวก็ใช้ได้) */
-export const splitMethods = (str) => String(str || '').split(',').map((x) => x.trim()).filter(Boolean);
-export const joinMethods = (arr) => arr.join(METHOD_SEPARATOR);
-
-/** ข้อที่ต้องล็อกเมื่อเลือก `picked` อยู่ */
-function lockedBy(picked) {
-  if (!picked.length) return new Set();
-  const excl = picked.find((m) => SOLUTION_EXCLUSIVE.includes(m));
-  // เลือกข้อ "เลือกได้ข้อเดียว" → ล็อกทุกข้ออื่น ; เลือกข้อทั่วไป → ล็อกข้อ "เลือกได้ข้อเดียว"
-  return new Set(SOLUTION_OPTIONS.filter((m) => (excl ? m !== excl : SOLUTION_EXCLUSIVE.includes(m))));
+/* ---------- วิธีการแก้ไขปัญหา (Dropdown + กติกาล็อก SOLUTION_CONFLICTS) ---------- */
+/** เติมตัวเลือกลงใน <select> — ค่าเดิมที่ไม่อยู่ในรายการ (บันทึกเก่า) จะถูกเพิ่มไว้ให้คงค่าได้ */
+export function fillSolutionSelect(select, current = '') {
+  const opts = [...SOLUTION_OPTIONS];
+  if (current && !opts.includes(current)) opts.push(current);
+  select.innerHTML = '<option value="">— เลือกวิธีแก้ไข —</option>'
+    + opts.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+  select.value = current || '';
+  select.dataset.prev = select.value;
+  applySolutionLocks(select);
+  if (!select.dataset.guard) {
+    select.dataset.guard = '1';
+    // กันการเลือกข้อที่ถูกล็อก (เช่น ผ่านคีย์บอร์ด/สคริปต์) — ย้อนกลับค่าเดิม
+    select.addEventListener('change', (e) => {
+      const prevGroup = SOLUTION_CONFLICTS.find((g) => g.includes(select.dataset.prev));
+      const inOther = SOLUTION_CONFLICTS.some((g) => g !== prevGroup && g.includes(select.value));
+      if (prevGroup && inOther) {
+        e.stopImmediatePropagation();
+        select.value = select.dataset.prev;
+        toast('ตัวเลือกนี้ใช้ร่วมกับวิธีที่เลือกไว้ไม่ได้ — เลือก “— เลือกวิธีแก้ไข —” ก่อน', 'warn');
+        return;
+      }
+      select.dataset.prev = select.value;
+    });
+  }
 }
 
-/**
- * วาดช่องติ๊กวิธีแก้ไขลงใน container และผูกกติกาล็อก
- * คืน { get(): string[], set(arr), clear() } ; onChange(picked) ถูกเรียกเมื่อเปลี่ยน
- */
-export function renderSolutionChecks(container, selected = [], onChange = () => {}) {
-  const name = `sol-${Math.random().toString(36).slice(2, 8)}`;
-  container.innerHTML = SOLUTION_OPTIONS.map((m, i) => `
-    <label class="check-item" for="${name}-${i}">
-      <input type="checkbox" id="${name}-${i}" value="${escapeHtml(m)}">
-      <span class="check-box" aria-hidden="true"></span>
-      <span class="check-text">${escapeHtml(m)}</span>
-      <small class="check-lock">🔒 ใช้ร่วมกับข้อที่เลือกไม่ได้</small>
-    </label>`).join('');
-  const boxes = [...container.querySelectorAll('input[type=checkbox]')];
-  const get = () => boxes.filter((b) => b.checked).map((b) => b.value);
-  const apply = () => {
-    const locked = lockedBy(get());
-    boxes.forEach((b) => {
-      const lock = locked.has(b.value) && !b.checked;
-      b.disabled = lock;
-      b.closest('.check-item').classList.toggle('locked', lock);
-      b.closest('.check-item').classList.toggle('checked', b.checked);
-    });
-  };
-  const set = (arr) => {
-    // ค่าเก่าที่ขัดกติกา: เก็บตามลำดับ ข้ามข้อที่ถูกล็อก
-    const picked = [];
-    arr.forEach((m) => { if (SOLUTION_OPTIONS.includes(m) && !lockedBy(picked).has(m)) picked.push(m); });
-    boxes.forEach((b) => { b.checked = picked.includes(b.value); });
-    apply();
-  };
-  boxes.forEach((b) => b.addEventListener('change', () => { apply(); onChange(get(), b); }));
-  set(selected);
-  return { get, set, clear: () => set([]), focus: () => boxes.find((b) => !b.disabled)?.focus() };
+/** ล็อก (disabled) ตัวเลือกในกลุ่มที่ใช้ร่วมกับค่าที่เลือกอยู่ไม่ได้ */
+export function applySolutionLocks(select) {
+  const group = SOLUTION_CONFLICTS.find((g) => g.includes(select.value));
+  [...select.options].forEach((o) => {
+    if (!o.value) return;
+    const lock = !!group && !group.includes(o.value) && SOLUTION_CONFLICTS.some((g) => g.includes(o.value));
+    o.disabled = lock;
+    o.textContent = lock ? `🔒 ${o.value}` : o.value;
+  });
+  select.dataset.prev = select.value;
 }

@@ -3,8 +3,8 @@
  *  หาได้จาก Supabase Dashboard → Project Settings → API
  *  (anon key เปิดเผยได้ ความปลอดภัยควบคุมด้วย Row Level Security ใน schema.sql)
  * ===================================================================== */
-export const SUPABASE_URL = 'https://tkklsupaxezxnxpacidk.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable_Ji9G34XqBU8-zHAyRRevQQ_IIWtUuUz';
+export const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+export const SUPABASE_ANON_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';
 
 /* ---------------------------------------------------------------------
  *  ค่าตั้งค่าอื่นๆ (แก้ไขได้ตามต้องการ)
@@ -22,11 +22,15 @@ export const FLOORS = ['B1', 'G', '2', '3', '4'];
 /** จำนวนร้านต่อหน้า (การแบ่งหน้า) */
 export const PAGE_SIZE = 10;
 
-/** ตัวเลือก "ปัญหาที่พบ" */
+/** ตัวเลือก "ปัญหาที่พบ"
+ *  ⚠ ผูกกับการคำนวณ Dashboard/เปรียบเทียบ (หนู, แมลงสาบ, หนู-แมลงสาบ) และ check ใน supabase/schema.sql
+ *    ถ้าจะเพิ่มชนิดใหม่ ดูหัวข้อ "แก้ไขตัวเลือกปัญหา/วิธีแก้ไข" ใน README */
 export const PROBLEM_OPTIONS = ['หนู', 'แมลงสาบ', 'หนู-แมลงสาบ', 'ไม่พบปัญหา'];
 export const NO_PROBLEM = 'ไม่พบปัญหา';
 
-/** ตัวเลือก "วิธีการแก้ไขปัญหา" */
+/** ตัวเลือก "วิธีการแก้ไขปัญหา" — เพิ่ม/ลบ/แก้ชื่อได้ที่นี่ไฟล์เดียว (ฐานข้อมูลไม่ล็อกค่า)
+ *  ให้ 'อื่นๆ' (OTHER_SOLUTION) อยู่ท้ายสุดเสมอ — เลือกแล้วบังคับกรอกรายละเอียด
+ *  แก้ชื่อตัวเลือกเดิม: บันทึกเก่ายังเก็บชื่อเดิม (Dashboard นับแยกตามชื่อ) */
 export const SOLUTION_OPTIONS = ['หยอดเจล', 'วางกรงดักหนู', 'วางถาดกาวดักหนู', 'โยนยาเบื่อหนู', 'อื่นๆ'];
 export const OTHER_SOLUTION = 'อื่นๆ';
 

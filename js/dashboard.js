@@ -1,10 +1,10 @@
-import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=sdc-1';
-import { sb, renderAuthChip } from './supabase-client.js?v=sdc-1';
+import { FLOORS, STORAGE_BUCKET, NO_PROBLEM, PROBLEM_OPTIONS, SOLUTION_OPTIONS } from './config.js?v=sdc-3';
+import { sb, renderAuthChip, signIn, initRememberBox } from './supabase-client.js?v=sdc-3';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, hasPest, escapeHtml, formatDateTime,
   paginate, renderPagination, renderFloorTabs, toast, setBusy, openModal,
   openLightbox, confirmDialog, initSortToggle, floorsInOrder,
-} from './utils.js?v=sdc-1';
+} from './utils.js?v=sdc-3';
 
 initLayout('dashboard');
 
@@ -632,7 +632,7 @@ function inspectionHtml(i) {
       <dt>ผู้ตรวจ</dt><dd>${escapeHtml(i.inspector_name || '-')}</dd>
     </dl>
     ${imgs ? `<div class="ins-photos">${imgs}</div>` : '<p class="muted small">ไม่มีรูปภาพประกอบ</p>'}
-    ${i.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็น</span><img src="${escapeHtml(i.signature_url)}" alt="ลายเซ็น" data-zoom="${escapeHtml(i.signature_url)}"></div>` : ''}
+    ${i.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็นพนักงานร้านค้า</span><img src="${escapeHtml(i.signature_url)}" alt="ลายเซ็น" data-zoom="${escapeHtml(i.signature_url)}"></div>` : ''}
     ${state.admin ? `<div class="btn-row end"><button type="button" class="btn btn-danger btn-sm" data-delete="${i.id}">🗑️ ลบบันทึกนี้</button></div>` : ''}
   </article>`;
 }
@@ -732,7 +732,7 @@ function reportData() {
 }
 
 const INS_HEAD = ['ลำดับ', 'วันที่-เวลา', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน', 'ปัญหาที่พบ', 'วิธีแก้ไข',
-  'รายละเอียดวิธีแก้ไข', 'หมายเหตุ', 'ผู้ตรวจ', 'จำนวนรูป', 'ลิงก์รูปภาพ', 'ลิงก์ลายเซ็น'];
+  'รายละเอียดวิธีแก้ไข', 'หมายเหตุ', 'ผู้ตรวจ', 'จำนวนรูป', 'ลิงก์รูปภาพ', 'ลิงก์ลายเซ็นพนักงานร้านค้า'];
 const FLOOR_HEAD = ['ชั้น', 'ร้านทั้งหมด', 'ตรวจแล้ว', 'ยังไม่ได้ตรวจ', '%', 'พบหนู', 'พบแมลงสาบ'];
 const RANK_HEAD = ['ประเภทปัญหา', 'อันดับ', 'ชั้น', 'รหัสร้าน', 'ชื่อร้าน', 'จำนวนครั้งที่พบ', 'จำนวนครั้งที่ตรวจ'];
 const COMPARE_HEAD = ['ตัวชี้วัด', 'ช่วงนี้', 'ช่วงก่อนหน้า', 'เปลี่ยนแปลง'];
@@ -956,12 +956,44 @@ function renderTeaser(cur) {
   }));
 }
 
-/* ================= เริ่มต้น ================= */
-(async () => {
-  if (window.Chart) chartDefaults();
-  else toast('โหลดไลบรารีกราฟไม่สำเร็จ', 'warn');
-  renderModeTabs();
-  renderFields();
-  state.admin = !!(await renderAuthChip());
+/* ================= เริ่มต้น (ต้องเข้าสู่ระบบก่อนดูข้อมูล) ================= */
+let started = false;
+async function boot() {
+  const session = await renderAuthChip();
+  state.admin = !!session;
+  $('loginCard').classList.toggle('hidden', !!session);
+  $('content').classList.toggle('hidden', !session);
+  if (!session) return;
+  if (!started) {
+    started = true;
+    if (window.Chart) chartDefaults();
+    else toast('โหลดไลบรารีกราฟไม่สำเร็จ', 'warn');
+    renderModeTabs();
+    renderFields();
+  }
   load();
-})();
+}
+
+initRememberBox();
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('loginBtn');
+  setBusy(btn, true, 'กำลังเข้าสู่ระบบ...');
+  try {
+    await signIn($('email').value.trim(), $('password').value, $('rememberLogin').checked);
+    $('password').value = '';
+    toast('เข้าสู่ระบบสำเร็จ', 'success');
+    await boot();
+  } catch (err) {
+    toast(err.message === 'Invalid login credentials' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : err.message, 'error');
+  } finally {
+    setBusy(btn, false);
+  }
+});
+
+if (sb) {
+  sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') boot(); });
+  boot();
+} else {
+  $('loginCard').classList.remove('hidden');
+}

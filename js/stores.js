@@ -1,9 +1,9 @@
-import { FLOORS } from './config.js?v=sdc-1';
-import { sb, getSession, signIn, renderAuthChip } from './supabase-client.js?v=sdc-1';
+import { FLOORS } from './config.js?v=sdc-3';
+import { sb, getSession, signIn, renderAuthChip, initRememberBox } from './supabase-client.js?v=sdc-3';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination, renderFloorTabs,
   toast, setBusy, openModal, confirmDialog, randomStoreCode, initSortToggle,
-} from './utils.js?v=sdc-1';
+} from './utils.js?v=sdc-3';
 
 initLayout('stores');
 
@@ -20,12 +20,13 @@ async function boot() {
   if (session) loadStores();
 }
 
+initRememberBox();
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = $('loginBtn');
   setBusy(btn, true, 'กำลังเข้าสู่ระบบ...');
   try {
-    await signIn($('email').value.trim(), $('password').value);
+    await signIn($('email').value.trim(), $('password').value, $('rememberLogin').checked);
     toast('เข้าสู่ระบบสำเร็จ', 'success');
     $('password').value = '';
     await boot();

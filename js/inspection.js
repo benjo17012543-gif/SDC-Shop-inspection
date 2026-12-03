@@ -1,15 +1,15 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION,
   IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=sdc-1';
-import { sb, uploadBlob } from './supabase-client.js?v=sdc-1';
+} from './config.js?v=sdc-3';
+import { sb, uploadBlob } from './supabase-client.js?v=sdc-3';
 import {
   initLayout, getFloor, compareStores, escapeHtml, paginate, renderPagination,
   toast, setBusy, monthRange, monthKey, uuid, formatBytes, openLightbox,
-} from './utils.js?v=sdc-1';
-import { compressImage } from './image-compress.js?v=sdc-1';
-import { SignaturePad } from './signature-pad.js?v=sdc-1';
-import { initSplash } from './splash.js?v=sdc-1';
+} from './utils.js?v=sdc-3';
+import { compressImage } from './image-compress.js?v=sdc-3';
+import { SignaturePad } from './signature-pad.js?v=sdc-3';
+import { initSplash } from './splash.js?v=sdc-3';
 
 initLayout('inspect', { minimal: true }); // หน้าพนักงาน: ไม่มีแถบเมนูด้านบน
 
@@ -19,7 +19,7 @@ const els = {
   search: $('storeSearch'), list: $('storeList'), pager: $('storePager'),
   picker: $('storePicker'), selected: $('selectedStore'),
   problem: $('problem'), solutionSection: $('solutionSection'),
-  method: $('solutionMethod'), detail: $('solutionDetail'), detailReq: $('detailReq'),
+  method: $('solutionMethod'), detail: $('solutionDetail'), detailReq: $('detailReq'), detailWrap: $('detailWrap'),
   camera: $('cameraInput'), gallery: $('galleryInput'), photoGrid: $('photoGrid'), photoCount: $('photoCount'),
   inspector: $('inspectorName'), remarks: $('remarks'),
   sigCanvas: $('sigCanvas'), sigPlaceholder: $('sigPlaceholder'), clearSig: $('clearSig'),
@@ -159,11 +159,17 @@ els.search.addEventListener('input', () => {
 function syncSolution() {
   const none = els.problem.value === NO_PROBLEM;
   els.solutionSection.classList.toggle('hidden', none);
-  if (none) { els.method.value = ''; els.detail.value = ''; }
-  els.detailReq.classList.toggle('hidden', els.method.value !== OTHER_SOLUTION);
+  if (none) els.method.value = '';
+  // ช่องรายละเอียดแสดงเฉพาะเมื่อเลือก "อื่นๆ" — เลือกตัวเลือกอื่นแล้วล้างข้อความที่ค้างไว้
+  const other = els.method.value === OTHER_SOLUTION;
+  els.detailWrap.classList.toggle('hidden', !other);
+  if (!other) els.detail.value = '';
 }
 els.problem.addEventListener('change', syncSolution);
-els.method.addEventListener('change', syncSolution);
+els.method.addEventListener('change', () => {
+  syncSolution();
+  if (els.method.value === OTHER_SOLUTION) els.detail.focus();
+});
 
 /* ---------- รูปภาพ ---------- */
 async function addFiles(fileList) {
@@ -218,13 +224,13 @@ function renderPhotos() {
 function validate() {
   const problem = els.problem.value;
   if (!state.selected) return ['กรุณาเลือกร้านค้า', els.search];
+  if (!els.inspector.value.trim()) return ['กรุณากรอกชื่อพนักงานผู้ตรวจ', els.inspector];
   if (!problem) return ['กรุณาเลือกปัญหาที่พบ', els.problem];
   if (problem !== NO_PROBLEM && !els.method.value) return ['กรุณาเลือกวิธีการแก้ไขปัญหา', els.method];
   if (els.method.value === OTHER_SOLUTION && !els.detail.value.trim())
     return ['กรุณากรอกรายละเอียดวิธีแก้ไข (เลือก "อื่นๆ")', els.detail];
   if (state.photos.some((p) => p.pending)) return ['กรุณารอให้บีบอัดรูปภาพเสร็จก่อน', null];
-  if (!els.inspector.value.trim()) return ['กรุณากรอกชื่อพนักงานผู้ตรวจ', els.inspector];
-  if (sig.isEmpty()) return ['กรุณาเซ็นชื่อก่อนบันทึก', els.sigCanvas];
+  if (sig.isEmpty()) return ['กรุณาให้พนักงานร้านค้าเซ็นชื่อก่อนบันทึก', els.sigCanvas];
   return null;
 }
 

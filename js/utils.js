@@ -1,5 +1,5 @@
-import { FLOORS, PAGE_SIZE } from './config.js?v=sdc-1';
-import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-1';
+import { FLOORS, PAGE_SIZE } from './config.js?v=sdc-3';
+import { isConfigured, checkSchema } from './supabase-client.js?v=sdc-3';
 
 export const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',

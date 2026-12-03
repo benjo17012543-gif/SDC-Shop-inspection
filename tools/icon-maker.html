@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="robots" content="noindex">
+  <title>สร้างไอคอนหน้าโฮม | SDC Shop inspection</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=sdc-3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --p: #6d28d9; --p6: #7c3aed; --p1: #ede9fe; --p05: #f5f3ff; --b: #e2e8f0; --m: #64748b; --t: #0f172a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Sarabun', system-ui, sans-serif; color: var(--t); background: #f1f5f9; }
+    header { background: var(--p); color: #fff; padding: 14px 20px; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; opacity: .85; font-size: .9rem; }
+    main { max-width: 1100px; margin: 0 auto; padding: 18px; display: grid; gap: 18px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { main { grid-template-columns: 1.1fr .9fr; align-items: start; } }
+    .card { background: #fff; border: 1px solid var(--b); border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p); color: #fff; font-size: .85rem; }
+    label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: .92rem; }
+    .hint { color: var(--m); font-size: .82rem; margin: 4px 0 0; }
+    .warn { color: #b45309; }
+    input[type=text] { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--b); border-radius: 10px; }
+    input[type=text]:focus { outline: none; border-color: var(--p6); box-shadow: 0 0 0 3px rgba(124,58,237,.15); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; }
+    .sym { font: inherit; font-size: .75rem; background: #fff; border: 2px solid var(--b); border-radius: 14px; padding: 8px 4px 6px; cursor: pointer; color: var(--m); }
+    .sym img { width: 60px; height: 60px; border-radius: 14px; display: block; margin: 0 auto 4px; }
+    .sym.active { border-color: var(--p); color: var(--p); background: var(--p05); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { font-size: 1.4rem; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--b); background: #fff; cursor: pointer; }
+    .chip.active { border-color: var(--p); background: var(--p05); }
+    .swatches { display: flex; gap: 8px; }
+    .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--b); cursor: pointer; }
+    .sw.active { box-shadow: 0 0 0 3px var(--p); }
+    .preview { display: flex; gap: 18px; align-items: center; }
+    .preview img { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 10px 30px rgba(15,23,42,.25); }
+    .home { margin-top: 16px; border-radius: 22px; padding: 22px 14px; background: linear-gradient(160deg, #a47148, #e6d3b8 55%, #c9b79c);
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 18px 6px; }
+    .app { text-align: center; color: #fff; font-size: .78rem; text-shadow: 0 1px 3px rgba(0,0,0,.55); min-width: 0; }
+    .app img { width: 64px; height: 64px; border-radius: 15px; display: block; margin: 0 auto 6px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+    .app span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+    .app.new img { outline: 3px solid #fbbf24; outline-offset: 3px; }
+    .btn { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: var(--p); color: #fff; }
+    .btn.ghost { background: var(--p1); color: var(--p); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .files { display: grid; gap: 6px; margin: 10px 0; }
+    .file { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--b); border-radius: 10px; font-size: .88rem; }
+    .file code { font-size: .82rem; word-break: break-all; }
+    .file small { color: var(--m); display: block; }
+    textarea { width: 100%; font: .8rem/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1.5px solid var(--b); border-radius: 10px; resize: vertical; }
+    ol { margin: 6px 0 0; padding-left: 22px; } ol li { margin: 4px 0; }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎨 สร้างไอคอนหน้าโฮม — SDC Shop inspection</h1>
+    <p>ใช้เมื่อสร้างหน้าใหม่ แล้วอยากให้หน้านั้นมีไอคอนและชื่อของตัวเองเมื่อปักไว้หน้าจอโฮม</p>
+  </header>
+
+  <main>
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <h2><span class="step">1</span>ข้อมูลหน้า</h2>
+        <label for="file">ชื่อไฟล์หน้า</label>
+        <input type="text" id="file" value="report.html" placeholder="เช่น report.html">
+        <p class="hint">ไฟล์ที่จะสร้าง: <b id="keyOut"></b></p>
+        <div class="row">
+          <div>
+            <label for="short">ชื่อใต้ไอคอน</label>
+            <input type="text" id="short" value="SDC รายงาน" maxlength="30">
+            <p class="hint" id="shortHint"></p>
+          </div>
+          <div>
+            <label for="label">ข้อความบนไอคอน</label>
+            <input type="text" id="label" value="SDC" maxlength="8">
+            <p class="hint">ค่าเริ่มต้น SDC (เว้นว่างได้)</p>
+          </div>
+        </div>
+        <label for="name">ชื่อเต็ม (แสดงตอนติดตั้งบน Android)</label>
+        <input type="text" id="name" placeholder="เว้นว่าง = SDC Shop inspection · ชื่อใต้ไอคอน">
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span>เลือกสัญลักษณ์</h2>
+        <div class="symbols" id="symbols"></div>
+        <label for="emoji">หรือใช้อีโมจิ (ใส่ 1 ตัว แล้วจะใช้แทนสัญลักษณ์ด้านบน)</label>
+        <input type="text" id="emoji" placeholder="เช่น 🧾 🚚 🧯 📷" maxlength="8">
+        <div class="chips" id="chips"></div>
+        <p class="hint">อีโมจิจะแสดงตามแบบอักษรของเครื่องที่ใช้สร้าง (iPhone/Mac/Windows หน้าตาต่างกันเล็กน้อย)</p>
+        <label>สีวงแสง</label>
+        <div class="swatches" id="swatches"></div>
+      </section>
+    </div>
+
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <h2><span class="step">3</span>ตัวอย่าง</h2>
+        <div class="preview">
+          <img id="big" alt="ตัวอย่างไอคอน">
+          <div><b id="prevName"></b><p class="hint">iPhone จะตัดมุมโค้งให้เอง · Android ใช้ไฟล์ maskable</p></div>
+        </div>
+        <div class="home" id="home"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">4</span>ดาวน์โหลดไฟล์</h2>
+        <button class="btn" id="dlAll" type="button">⬇️ ดาวน์โหลดทั้งหมด (6 ไฟล์)</button>
+        <p class="hint">ถ้าเบราว์เซอร์ถามว่า "อนุญาตให้ดาวน์โหลดหลายไฟล์" ให้กดอนุญาต หรือกดทีละไฟล์ด้านล่าง</p>
+        <div class="files" id="files"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">5</span>วางโค้ดใน &lt;head&gt; ของหน้าใหม่</h2>
+        <textarea id="head" rows="8" readonly></textarea>
+        <button class="btn ghost" id="copy" type="button" style="margin-top:8px">📋 คัดลอกโค้ด</button>
+        <ol class="hint">
+          <li>อัปโหลดไฟล์ <code>.png</code> และ <code>.svg</code> ลงโฟลเดอร์ <code>icons/</code> ใน repo</li>
+          <li>อัปโหลดไฟล์ <code>manifest-…webmanifest</code> ไว้ที่ราก repo (ระดับเดียวกับ index.html)</li>
+          <li>วางโค้ดด้านบนใน <code>&lt;head&gt;</code> ของหน้าใหม่ ต่อจากบรรทัด <code>&lt;meta name="theme-color" …&gt;</code></li>
+          <li>รอ GitHub Pages อัปเดต 1–2 นาที แล้วเปิดหน้าใหม่ → แชร์ → เพิ่มไปยังหน้าจอโฮม</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import * as kit from './icon-kit.js?v=sdc-3';
+    window.iconKit = kit; // ให้สคริปต์อัตโนมัติเรียกใช้ได้
+
+    const $ = (id) => document.getElementById(id);
+    const EMOJIS = ['🧾', '📷', '⚙️', '🚚', '🪳', '🐀', '🧯', '📦', '🧹', '🛒', '📢', '🗺️'];
+    const GLOWS = ['#8b5cf6', '#f472b6', '#38bdf8', '#34d399', '#fbbf24'];
+    const BUILTIN = Object.keys(kit.SYMBOLS);
+    const st = { symbol: 'document', glow: GLOWS[0] };
+    const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); };
+
+    $('symbols').innerHTML = BUILTIN.map((k) => `<button type="button" class="sym" data-k="${k}">
+      <img alt="" src="${svgUrl(kit.buildIconSVG({ symbol: k, label: '' }))}">${kit.SYMBOLS[k].title}</button>`).join('');
+    $('chips').innerHTML = EMOJIS.map((e) => `<button type="button" class="chip" data-e="${e}">${e}</button>`).join('');
+    $('swatches').innerHTML = GLOWS.map((c) => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="สี ${c}"></button>`).join('');
+
+    function opts(extra = {}) {
+      const emoji = $('emoji').value.trim();
+      return { symbol: st.symbol, emoji: emoji || undefined, label: $('label').value.trim(), glow: st.glow, ...extra };
+    }
+    function info() {
+      const file = ($('file').value.trim().replace(/^.*\//, '') || 'page.html').replace(/^([^.]+)$/, '$1.html');
+      const key = kit.pageKey(file);
+      const shortName = $('short').value.trim() || 'SDC';
+      return { file, key, shortName, name: $('name').value.trim() || `${kit.BRAND.appName} · ${shortName.replace(/^SDC\s*/, '')}` };
+    }
+
+    function render() {
+      const i = info();
+      const emoji = $('emoji').value.trim();
+      document.querySelectorAll('.sym').forEach((b) => b.classList.toggle('active', !emoji && b.dataset.k === st.symbol));
+      document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active', b.dataset.e === emoji));
+      document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('active', b.dataset.c === st.glow));
+      $('keyOut').textContent = `${kit.iconFiles(i.key).manifest}, icons/${i.key}-….png`;
+      // นับตามตัวอักษรที่มองเห็น (สระ/วรรณยุกต์ไทยไม่นับแยก)
+      const len = window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(i.shortName)].length : [...i.shortName].length;
+      $('shortHint').textContent = len > 12 ? `ยาว ${len} ตัวอักษร — บน iPhone อาจถูกตัดเป็น "…" (แนะนำไม่เกิน 12)` : `${len} ตัวอักษร`;
+      $('shortHint').classList.toggle('warn', len > 12);
+      const svg = kit.buildIconSVG(opts());
+      $('big').src = svgUrl(svg);
+      $('prevName').textContent = i.shortName;
+      const dup = kit.PAGES.find((p) => p.key === i.key || p.file === i.file);
+      $('home').innerHTML = kit.PAGES.filter((p) => p !== dup).map((p) => `<div class="app"><img alt="" src="${svgUrl(kit.buildIconSVG({ symbol: p.symbol }))}"><span>${p.shortName}</span></div>`).join('')
+        + `<div class="app new"><img alt="" src="${svgUrl(svg)}"><span>${i.shortName}</span></div>`;
+      const f = kit.iconFiles(i.key);
+      const rows = [['svg', f.svg, 'ต้นฉบับ (แก้ไขภายหลังได้)'], ['png180', f.png180, 'ไอคอน iPhone/iPad'], ['png192', f.png192, 'Android'], ['png512', f.png512, 'Android / หน้าติดตั้ง'],
+        ['maskable', f.maskable, 'Android (ตัดขอบตามรูปทรง)'], ['manifest', f.manifest, 'ตั้งค่าแอปหน้าโฮม (วางที่ราก repo)']];
+      $('files').innerHTML = rows.map(([k, p, d]) => `<div class="file"><div><code>${p}</code><small>${d}</small></div><button type="button" class="btn ghost" data-dl="${k}">⬇️</button></div>`).join('');
+      $('head').value = kit.buildHeadTags(i);
+    }
+
+    async function makeFile(k) {
+      const i = info(); const f = kit.iconFiles(i.key);
+      const name = f[k].replace(/^icons\//, '');
+      if (k === 'svg') return [name, new Blob([kit.buildIconSVG(opts())], { type: 'image/svg+xml' })];
+      if (k === 'manifest') return [name, new Blob([kit.buildManifest(i)], { type: 'application/manifest+json' })];
+      const size = { png180: 180, png192: 192, png512: 512, maskable: 512 }[k];
+      return [name, await kit.svgToPngBlob(kit.buildIconSVG(opts({ maskable: k === 'maskable' })), size)];
+    }
+    function save(name, blob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }
+    window.iconMakerFile = makeFile; // สำหรับทดสอบอัตโนมัติ
+
+    $('symbols').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; st.symbol = b.dataset.k; $('emoji').value = ''; render(); });
+    $('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if (!b) return; $('emoji').value = b.dataset.e; render(); });
+    $('swatches').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; st.glow = b.dataset.c; render(); });
+    ['file', 'short', 'label', 'name', 'emoji'].forEach((id) => $(id).addEventListener('input', render));
+    $('files').addEventListener('click', async (e) => { const b = e.target.closest('[data-dl]'); if (!b) return; const [n, blob] = await makeFile(b.dataset.dl); save(n, blob); });
+    $('dlAll').addEventListener('click', async () => {
+      const btn = $('dlAll'); btn.disabled = true;
+      for (const k of ['svg', 'png180', 'png192', 'png512', 'maskable', 'manifest']) { const [n, blob] = await makeFile(k); save(n, blob); await new Promise((r) => setTimeout(r, 350)); }
+      btn.disabled = false; toast('ดาวน์โหลดครบ 6 ไฟล์');
+    });
+    $('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('head').value); } catch { $('head').select(); document.execCommand('copy'); }
+      toast('คัดลอกโค้ดแล้ว');
+    });
+    render();
+  </script>
+</body>
+</html>

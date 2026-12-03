@@ -39,8 +39,7 @@ create table if not exists sdc_inspection.inspections (
   store_name       text not null,          -- snapshot ณ เวลาที่ตรวจ
   problem          text not null
                    check (problem in ('หนู', 'แมลงสาบ', 'หนู-แมลงสาบ', 'ไม่พบปัญหา')),
-  solution_method  text
-                   check (solution_method in ('หยอดเจล', 'วางกรงดักหนู', 'วางถาดกาวดักหนู', 'โยนยาเบื่อหนู', 'อื่นๆ')),
+  solution_method  text,                  -- ตัวเลือกกำหนดใน js/config.js (SOLUTION_OPTIONS) — ไม่ล็อกค่าในฐานข้อมูล
   solution_detail  text,
   image_urls       text[] not null default '{}',
   signature_url    text,
@@ -52,6 +51,10 @@ create table if not exists sdc_inspection.inspections (
   constraint inspections_images_chk
     check (coalesce(array_length(image_urls, 1), 0) <= 5)
 );
+-- วิธีแก้ไขปัญหา: เพิ่ม/แก้ตัวเลือกได้ที่ js/config.js ไฟล์เดียว
+-- (ลบ check เดิมที่ล็อกค่าไว้ ในกรณีที่เคยรัน schema.sql เวอร์ชันก่อนแล้ว — รันซ้ำได้ปลอดภัย)
+alter table sdc_inspection.inspections drop constraint if exists inspections_solution_method_check;
+
 create index if not exists inspections_created_idx on sdc_inspection.inspections (created_at desc);
 create index if not exists inspections_store_idx   on sdc_inspection.inspections (store_id, created_at desc);
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#1e0b4b"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ddd6fe"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="210" r="210" fill="url(#glow)"/>
+  <circle cx="256" cy="210" r="150" fill="none" stroke="#a78bfa" stroke-opacity=".25" stroke-width="3"/>
+  <circle cx="256" cy="210" r="185" fill="none" stroke="#a78bfa" stroke-opacity=".12" stroke-width="3"/>
+  
+  <rect x="164" y="160" width="204" height="152" rx="10" fill="#12062e" opacity=".45"/>
+  <rect x="154" y="150" width="204" height="152" rx="10" fill="#f5f3ff"/>
+  <rect x="166" y="94" width="180" height="22" rx="8" fill="#c4b5fd"/>
+  <g>
+    <path d="M142 114 h228 l-12 44 h-204 z" fill="#ffffff"/>
+    <path d="M142 114 h38 l-6 44 h-32 z M218 114 h38 v44 h-38 z M294 114 h38 l6 44 h-32 z" fill="#8b5cf6"/>
+    <g fill="#ffffff"><circle cx="161" cy="158" r="19"/><circle cx="237" cy="158" r="19"/><circle cx="313" cy="158" r="19"/></g>
+    <g fill="#8b5cf6"><circle cx="199" cy="158" r="19"/><circle cx="275" cy="158" r="19"/><circle cx="351" cy="158" r="19"/></g>
+  </g>
+  <rect x="176" y="196" width="78" height="58" rx="8" fill="#ddd6fe" stroke="#6d28d9" stroke-width="4"/>
+  <path d="M188 240 l20 -22 l16 14 l12 -10 l8 18" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="272" y="194" width="66" height="108" rx="8" fill="url(#card)"/>
+  <circle cx="324" cy="250" r="5" fill="#fbbf24"/><path d="M136 372 L376 372 L330 318 L182 318 Z" fill="#a78bfa" opacity=".10"/>
+  <text x="256" y="432" text-anchor="middle" font-family="Arial, Helvetica, 'Liberation Sans', 'Noto Sans Thai', sans-serif" font-weight="800" font-size="74" letter-spacing="10" fill="#ffffff">SDC</text>
+</svg>

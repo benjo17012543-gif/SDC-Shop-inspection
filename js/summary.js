@@ -1,12 +1,12 @@
 import {
   STORAGE_BUCKET, PROBLEM_OPTIONS, NO_PROBLEM, SOLUTION_OPTIONS, OTHER_SOLUTION, IMAGE_OPTIONS, MAX_PHOTOS,
-} from './config.js?v=sdc-1';
-import { sb, getSession, signIn, renderAuthChip, uploadBlob } from './supabase-client.js?v=sdc-1';
+} from './config.js?v=sdc-3';
+import { sb, getSession, signIn, renderAuthChip, initRememberBox, uploadBlob } from './supabase-client.js?v=sdc-3';
 import {
   initLayout, THAI_MONTHS, getFloor, compareStores, escapeHtml, paginate, renderPagination, toast, setBusy,
   openModal, openLightbox, confirmDialog, uuid, formatBytes,
-} from './utils.js?v=sdc-1';
-import { compressImage } from './image-compress.js?v=sdc-1';
+} from './utils.js?v=sdc-3';
+import { compressImage } from './image-compress.js?v=sdc-3';
 
 initLayout('summary');
 
@@ -77,12 +77,13 @@ async function boot() {
   }
 }
 
+initRememberBox();
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = $('loginBtn');
   setBusy(btn, true, 'กำลังเข้าสู่ระบบ...');
   try {
-    await signIn($('email').value.trim(), $('password').value);
+    await signIn($('email').value.trim(), $('password').value, $('rememberLogin').checked);
     $('password').value = '';
     toast('เข้าสู่ระบบสำเร็จ', 'success');
     await boot();
@@ -324,7 +325,7 @@ function viewRecord(r) {
         <dt>ผู้ตรวจ</dt><dd>${escapeHtml(r.inspector_name || '-')}</dd>
       </dl>
       ${imgs ? `<div class="ins-photos">${imgs}</div>` : '<p class="muted small">ไม่มีรูปภาพประกอบ</p>'}
-      ${r.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็น</span><img src="${escapeHtml(r.signature_url)}" alt="ลายเซ็น" data-zoom="${escapeHtml(r.signature_url)}"></div>` : ''}
+      ${r.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็นพนักงานร้านค้า</span><img src="${escapeHtml(r.signature_url)}" alt="ลายเซ็น" data-zoom="${escapeHtml(r.signature_url)}"></div>` : ''}
     </article>`,
     footer: `<button type="button" class="btn btn-ghost" data-close>ปิด</button>
              <button type="button" class="btn btn-primary" data-edit>✏️ แก้ไข</button>`,
@@ -382,7 +383,7 @@ function openForm(rec) {
       <label class="label">รูปภาพ <span class="muted small" id="fPhotoCount"></span></label>
       <div class="btn-row"><label class="btn btn-outline btn-sm">📷 เพิ่มรูป<input type="file" id="fPhotos" accept="image/*" multiple hidden></label></div>
       <div class="photo-grid" id="fPhotoGrid"></div>
-      ${rec.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็นพนักงาน (แก้ไขไม่ได้)</span><img src="${escapeHtml(rec.signature_url)}" alt="ลายเซ็น"></div>` : ''}
+      ${rec.signature_url ? `<div class="ins-sig"><span class="muted small">ลายเซ็นพนักงานร้านค้า (แก้ไขไม่ได้)</span><img src="${escapeHtml(rec.signature_url)}" alt="ลายเซ็น"></div>` : ''}
     </form>`,
     footer: `<button type="button" class="btn btn-ghost" data-close>ยกเลิก</button>
              <button type="submit" form="insForm" class="btn btn-primary" id="fSave">💾 บันทึกการแก้ไข</button>`,
